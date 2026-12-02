@@ -1,11 +1,10 @@
 #include <iostream>
 #include <vector>
 #include <string>
-#include <algorithm>
-// For std::sort, std::max, std::min, std::reverse
+#include <queue>
 #include <climits>
 #include <cmath>
-// For std::abs, std::pow
+
 using namespace std; 
 
 
@@ -36,7 +35,7 @@ void merge(vector<Match>& matches, int l, int m, int r);
 int main(){
     
     ///   SAMPLE DATA /////
-    vector<Match> matches = {{3, 87, "Mens",0 }, {2, 99, "Mens", 0},  {1, 90, "Womens", 0}, {4, 100, "Womens", 0}, {5, 60, "Youth", 0}, {6, 90, "Womens", 0},{7, 88, "Mens",0 },{8, 95, "Mens",0 },{9, 87, "Youth",0 },{10, 70, "Youth",0 }};
+    vector<Match> matches = {{3, 87, "Mens",0 }, {8, 95, "Mens",0 }, {2, 99, "Mens", 0},  {1, 90, "Womens", 0}, {4, 100, "Womens", 0}, {9, 87, "Youth",0 },{5, 60, "Youth", 0}, {6, 90, "Womens", 0},{7, 88, "Mens",0 },{10, 70, "Youth",0 }};
     vector<Court> courts = {{1, "Womens", false, 0},{2, "Mens", false, 0},{3, "Youth", false, 0},};
 
     for (int i = 0; i < matches.size(); i++){
@@ -50,7 +49,21 @@ int main(){
         cout<< matches[i].id << " " ;
     }
 
+    /////   ADD ORDERED MATCHES TO QUEUE
+    queue<Match> staging; 
+    for (int i = 0; i < matches.size(); i++){
+        staging.push(matches[i]);
+    }
 
+
+
+    //// EMPTY QUEUE ONTO AVALIABLE COURTS /////
+    while (!staging.empty()){
+        //TODO:
+
+
+
+    }
 
 }
 
