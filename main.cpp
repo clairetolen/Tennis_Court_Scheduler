@@ -43,6 +43,7 @@ int main(){
     ///   SAMPLE DATA /////
     vector<Match> matches = {{3, 87, "Mens",0 }, {8, 95, "Mens",0 }, {2, 99, "Mens", 0},  {1, 90, "Womens", 0}, {4, 100, "Womens", 0}, {9, 87, "Youth",0 },{5, 60, "Youth", 0}, {6, 90, "Womens", 0},{7, 88, "Mens",0 },{10, 70, "Youth",0 }};
     vector<Court> courts = {{1, "Womens", -1, 0},{2, "Mens", -1, 0},{3, "Youth", -1, 0},};
+    int totalTime = 0; 
 
     for (int i = 0; i < matches.size(); i++){
         cout << matches[i].id << " " ;
@@ -65,12 +66,23 @@ int main(){
 
     FIFO(staging, courts);
     
-    cout << " \nFIFO RESULTS: \n";
+    cout << " \n\n //////////// FIFO RESULTS: //////////// \n";
 
     for (int i = 0; i < courts.size(); i++){
-        cout << "COURT:  "<< courts[i].id << " | LAST MATCH: " << courts[i].currMatch << " | Finish Time: " << courts[i].availableTime << endl;
+        cout << "COURT "<< courts[i].id << " | LAST MATCH: " << courts[i].currMatch << " | Finish Time: " << courts[i].availableTime << endl;
     }
-   
+    
+    // find longest end time
+    for (int i = 0; i < courts.size(); i++){
+        if (courts[i].availableTime > totalTime){
+            totalTime = courts[i].availableTime;
+        }
+    }
+    cout << "Tournament ran for " <<totalTime << " minutes "<< endl;
+    
+    ///ROUND ROBIN
+    
+    cout << "\n //////////// ROUND ROBIN RESULTS: //////////// \n";
 
 }
 
