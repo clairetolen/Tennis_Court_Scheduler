@@ -138,6 +138,31 @@ void RoundRobin(queue<Match> matches, vector<Court> &courts, vector<Match> &resu
     queue<Match> mens;
     queue<Match> youth;
 
+    for (int i = 0; i < matches.size(); i++){
+        if (matches[i].division == "Womens"){
+            womens.push_(matches[i])
+        }else if (matches[i].division == "Mens"){
+            mens.push_(matches[i])
+        }else if (matches[i].division == "Youth"){
+            youth.push_(matches[i])
+        }
+    }
+    // 1 = womens, 2 = mens, 3 = youth
+    int turn = 1;
+
+    while (!womens.empty() || !mens.empty() || !youth.empty()){
+        if (turn == 1 && !womens.empty()){
+            // dequeue
+            turn++;
+        }else if (turn == 2 && !mens.empty()){
+            turn ++;
+        }else if (turn == 3 && !youth.empty()){
+
+
+            turn = 1;
+        }
+
+    }
 
 
 }
