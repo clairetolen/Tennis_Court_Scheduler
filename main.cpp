@@ -31,10 +31,12 @@ struct Court{
 void mergesort(vector <Match>& matches, int l, int r);
 void merge(vector<Match>& matches, int l, int m, int r);
 
-void FIFO( queue<Match> staging, vector<Court> &courts);
+void FIFO( queue<Match> staging, vector<Court> &courts, vector<Match> &results);
+void RoundRobin( queue<Match> matches, vector<Court> &courts, vector<Match> &results);
+
 
 int nextCourt(vector <Court>& courts);
-
+int calculatePerformance(vector<Match>& results, vector<Court>& courts);
 
 
 
@@ -56,6 +58,11 @@ int main(){
         cout<< matches[i].id << " " ;
     }
 
+    // preserve original courts
+    vector<Court> ogCourts = courts;
+    
+
+
     /////   ADD ORDERED MATCHES TO QUEUE
     queue<Match> staging; 
     for (int i = 0; i < matches.size(); i++){
@@ -64,7 +71,8 @@ int main(){
 
     //// FIFO ////
 
-    FIFO(staging, courts);
+    vector<Match> FIFO_Results; ///results vector
+    FIFO(staging, courts, FIFO_Results);
     
     cout << " \n\n //////////// FIFO RESULTS: //////////// \n";
 
@@ -72,22 +80,23 @@ int main(){
         cout << "COURT "<< courts[i].id << " | LAST MATCH: " << courts[i].currMatch << " | Finish Time: " << courts[i].availableTime << endl;
     }
     
-    // find longest end time
-    for (int i = 0; i < courts.size(); i++){
-        if (courts[i].availableTime > totalTime){
-            totalTime = courts[i].availableTime;
-        }
-    }
-    cout << "Tournament ran for " <<totalTime << " minutes "<< endl;
-    
+
+
+
+
+    calculatePerformance(FIFO_Results, courts);
+
+
+
+
     ///ROUND ROBIN
-    
+    //restor original values
+    courts = ogCourts;
     cout << "\n //////////// ROUND ROBIN RESULTS: //////////// \n";
 
 }
 
-void FIFO( queue<Match> staging, vector<Court> &courts){
-
+void FIFO( queue<Match> staging, vector<Court> &courts, vector<Match> &results){
  //// EMPTY QUEUE ONTO AVALIABLE COURTS /////
     while (!staging.empty()){
         //TODO:
@@ -110,7 +119,8 @@ void FIFO( queue<Match> staging, vector<Court> &courts){
         courts[next].currMatch = current.id;
 
         current.waitTime = courts[next].availableTime;
-    
+        results.push_back(current);
+
         courts[next].availableTime += current.duration;
 
         staging.pop();
@@ -121,9 +131,57 @@ void FIFO( queue<Match> staging, vector<Court> &courts){
 
 
 }
+ ////////////////////////// ROUND ROBIN ////////////////////////////////////
+void RoundRobin(queue<Match> matches, vector<Court> &courts, vector<Match> &results){
+   
+    queue<Match> womens; // (ladies first)
+    queue<Match> mens;
+    queue<Match> youth;
+
+
+
+}
+
+
+
+
+
     ////////////////////////// HELPER FUNCTIONS ////////////////////////////////////
         
-    
+int calculatePerformance(vector<Match>& results, vector<Court>& courts){
+    int totalWait = 0;
+    int maxWait = 0;
+    int totalTime = 0;
+    int totalDuration = 0;
+
+
+    //find wait times
+    for (int i = 0; i < results.size(); i ++){
+        totalWait += results[i].waitTime;
+        if (results[i].waitTime > maxWait){
+            maxWait = results[i].waitTime;
+        }
+        totalDuration += results[i].duration;
+        
+    }
+
+    /// torunament competion time
+
+    for (int i = 0; i < courts.size(); i++){
+        if (courts[i].availableTime> totalTime){
+            totalTime = courts[i].availableTime;
+        }
+    }
+    double avgWait = (double)totalWait/results.size();
+    double courtUtil = (double)totalDuration/ (courts.size() * totalTime) *100;
+
+    cout << "\nAVERAGE WAIT TIME: " << avgWait << " mins";
+    cout << "\nMAX WAIT TIME: " << maxWait << " mins";
+    cout << "\nTOTAL TOURNAMENT DURATION: " << totalTime << " mins";
+    cout << "\nCOURT UTILIZATION: " << courtUtil << endl;
+
+    return 0;
+}
 
 
 
