@@ -4,6 +4,7 @@
 #include <queue>
 #include <climits>
 #include <cmath>
+#include <stdio.h>
 
 using namespace std; 
 
@@ -32,20 +33,66 @@ void mergesort(vector <Match>& matches, int l, int r);
 void merge(vector<Match>& matches, int l, int m, int r);
 
 void FIFO( queue<Match> staging, vector<Court> &courts, vector<Match> &results);
+void Eligibility(queue<Match> staging, vector<Court> &courts, vector<Match> &results);
 void RoundRobin( queue<Match> matches, vector<Court> &courts, vector<Match> &results);
 
 
 int nextCourt(vector <Court>& courts);
+int nextEligibleCourt(vector <Court> &courts, string division);
 int calculatePerformance(vector<Match>& results, vector<Court>& courts);
 
 
 
-int main(){
-    
+int main(int argc, char* argv[]){
+	if(argc != 2){
+		cout << "Argument error" << endl;
+		return 1;
+	}
+    	
+	FILE* file = fopen(argv[1], "r");
+	if(file == NULL){
+		cout << "Error opening file" << endl;
+		return 1;
+	}
+
+
     ///   SAMPLE DATA /////
-    vector<Match> matches = {{3, 87, "Mens",0 }, {8, 95, "Mens",0 }, {2, 99, "Mens", 0},  {1, 90, "Womens", 0}, {4, 100, "Womens", 0}, {9, 87, "Youth",0 },{5, 60, "Youth", 0}, {6, 90, "Womens", 0},{7, 88, "Mens",0 },{10, 70, "Youth",0 }};
-    vector<Court> courts = {{1, "Womens", -1, 0},{2, "Mens", -1, 0},{3, "Youth", -1, 0},};
-    int totalTime = 0; 
+    vector<Match> matches;
+    vector<Court> courts;
+
+    int numMatches;
+    int numCourts;
+
+    //Read file info
+    fscanf(file," %d %d", &numMatches, &numCourts);
+
+    //Read match info
+    for(int i = 0; i < numMatches; i++){
+	    Match current;
+	    char division[20];
+
+	    fscanf(file, "%d %d %10s", &current.id, &current.duration, division);
+	    current.division = division;
+	    current.waitTime = 0;
+
+	    matches.push_back(current);
+    }
+
+    //Read court info
+    for(int i = 0; i < numCourts; i++){
+	    Court current;
+	    char division[20];
+
+	    fscanf(file, "%d %19s", &current.id, division);
+	    current.division = division;
+	    current.currMatch = -1;
+	    current.availableTime = 0;
+
+	    courts.push_back(current);
+    }
+
+    fclose(file);
+    int totalTime = 0;
 
     for (int i = 0; i < matches.size(); i++){
         cout << matches[i].id << " " ;
@@ -77,7 +124,7 @@ int main(){
     cout << " \n\n //////////// FIFO RESULTS: //////////// \n";
 
     for (int i = 0; i < courts.size(); i++){
-        cout << "COURT "<< courts[i].id << " | LAST MATCH: " << courts[i].currMatch << " | Finish Time: " << courts[i].availableTime << endl;
+	    cout << "COURT "<< courts[i].id << " | LAST MATCH: " << courts[i].currMatch << " | Finish Time: " << courts[i].availableTime << endl;
     }
     
 
@@ -93,6 +140,19 @@ int main(){
     //restor original values
     courts = ogCourts;
     cout << "\n //////////// ROUND ROBIN RESULTS: //////////// \n";
+
+
+    //ELIGIBILITY BASED////
+    vector<Match> Eligibility_Results;
+    Eligibility(staging, courts, Eligibility_Results);
+
+    cout << "\n //////////// ELIGIBILITY-BASED RESULTS ////////// \n";
+
+    for(int i = 0; i < courts.size(); i++){
+	    cout << "COURT " << courts[i].id << " | LAST MATCH: " << courts[i].currMatch << " | Finish Time: " << courts[i].availableTime << endl;
+    }
+
+    calculatePerformance(Eligibility_Results, courts);
 
 }
 
@@ -132,6 +192,7 @@ void FIFO( queue<Match> staging, vector<Court> &courts, vector<Match> &results){
 
 }
  ////////////////////////// ROUND ROBIN ////////////////////////////////////
+ /*
 void RoundRobin(queue<Match> matches, vector<Court> &courts, vector<Match> &results){
    
     queue<Match> womens; // (ladies first)
@@ -140,11 +201,11 @@ void RoundRobin(queue<Match> matches, vector<Court> &courts, vector<Match> &resu
 
     for (int i = 0; i < matches.size(); i++){
         if (matches[i].division == "Womens"){
-            womens.push_(matches[i])
+            womens.push_back(matches[i])
         }else if (matches[i].division == "Mens"){
-            mens.push_(matches[i])
+            mens.push_back(matches[i])
         }else if (matches[i].division == "Youth"){
-            youth.push_(matches[i])
+            youth.push_back(matches[i])
         }
     }
     // 1 = womens, 2 = mens, 3 = youth
@@ -167,7 +228,7 @@ void RoundRobin(queue<Match> matches, vector<Court> &courts, vector<Match> &resu
 
 }
 
-
+*/
 
 
 
@@ -209,9 +270,6 @@ int calculatePerformance(vector<Match>& results, vector<Court>& courts){
 }
 
 
-
-
-
 int nextCourt(vector<Court>&courts){
         int next = 0;
         for (int i = 1; i< courts.size(); i++){
@@ -241,13 +299,6 @@ int nextCourt(vector<Court>&courts){
         return next;
 
     }
-
-
-
-
-
-
-
 
 
 //// sort matches by ID 
@@ -299,5 +350,55 @@ void mergesort(vector <Match>& matches, int l, int r){
     }
     
 }
+
+
+int nextEligibleCourt(vector<Court> &courts, string division){
+
+	int next = -1; //Represents that no elgibile court is found yet
+
+	for(int i = 0; i < courts.size(); i++){
+		//Check if the court and the division match
+		if(courts[i].division == division){
+			if(next == -1 || courts[i].availableTime < courts[next].availableTime){
+				next = i;
+			}
+		}
+	}
+
+	return next;
+}
+
+
+void Eligibility(queue<Match> staging, vector<Court> &courts, vector<Match> &results){
+	while(!staging.empty()){
+		//get the next match
+		Match current = staging.front();
+
+		//then find the earliest availible eligible court
+		int next = nextEligibleCourt(courts, current.division);
+
+		//Check if no eligible court exists
+		if(next == -1){
+			cout << "No eligibile court for match" << current.id << endl;
+			staging.pop();
+			continue;
+		}
+
+
+		//Assign the match to a court
+		courts[next].currMatch = current.id;
+		//Next calculate the match waiting time
+		current.waitTime = courts[next].availableTime;
+		//Store the scheduled match
+		results.push_back(current);
+		//Update the court availability
+		courts[next].availableTime = current.duration;
+
+		staging.pop();
+	}
+}
+
+	
+
 
 

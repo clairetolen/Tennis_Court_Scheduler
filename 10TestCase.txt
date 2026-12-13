@@ -1,0 +1,15 @@
+10 3
+3 87 Mens
+8 95 Mens
+2 99 Mens
+1 90 Womens
+4 100 Womens
+9 87 Youth
+5 60 Youth
+6 90 Womens
+7 88 Mens
+10 70 Youth
+
+1 Womens
+2 Mens
+3 Youth

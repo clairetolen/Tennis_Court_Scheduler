@@ -1,0 +1,8 @@
+(# of matches) (# of courts)
+(match id) (duration in min) (divison)
+...
+(match id) (duration in min) (division)
+
+(court id) (eligible division)
+...
+
