@@ -34,13 +34,27 @@ void merge(vector<Match>& matches, int l, int m, int r);
 
 void FIFO( queue<Match> staging, vector<Court> &courts, vector<Match> &results);
 void Eligibility(queue<Match> staging, vector<Court> &courts, vector<Match> &results);
-void RoundRobin( queue<Match> matches, vector<Court> &courts, vector<Match> &results);
+void RoundRobin(queue<Match> matches, vector<Court> &courts, vector<Match> &results);
 
 
 int nextCourt(vector <Court>& courts);
 int nextEligibleCourt(vector <Court> &courts, string division);
 int calculatePerformance(vector<Match>& results, vector<Court>& courts);
 
+//Min Heap Functions
+bool compareCourts(Court &a, Court &b);
+void swapCourts(Court &a, Court &b);
+
+void siftUp(vector<Court> &heap, int i);
+void siftDown(vector<Court> &heap, int i);
+
+void buildHeap(vector<Court> &heap);
+void insertCourt(vector<Court> &heap, Court current);
+Court removeMin(vector<Court> &heap);
+
+void FIFOHeap(queue<Match> staging, vector<Court> &courts, vector<Match> &results);
+void RRHeap(queue<Match> matches, vector<Court> &courts, vector<Match> &results);
+void EligibilityHeap(queue<Match> staging, vector<Court> &courts, vector<Match> &results);
 
 
 int main(int argc, char* argv[]){
@@ -57,19 +71,19 @@ int main(int argc, char* argv[]){
 
 
     ///   SAMPLE DATA /////
-    vector<Match> matches;
-    vector<Court> courts;
+    	vector<Match> matches;
+    	vector<Court> courts;
 
-    int numMatches;
-    int numCourts;
+    	int numMatches;
+    	int numCourts;
 
     //Read file info
-    fscanf(file," %d %d", &numMatches, &numCourts);
+    	fscanf(file," %d %d", &numMatches, &numCourts);
 
     //Read match info
-    for(int i = 0; i < numMatches; i++){
-	    Match current;
-	    char division[20];
+    	for(int i = 0; i < numMatches; i++){
+		Match current;
+		char division[20];
 
 	    fscanf(file, "%d %d %10s", &current.id, &current.duration, division);
 	    current.division = division;
@@ -117,7 +131,7 @@ int main(int argc, char* argv[]){
     }
 
     //// FIFO ////
-
+	courts = ogCourts;
     vector<Match> FIFO_Results; ///results vector
     FIFO(staging, courts, FIFO_Results);
     
@@ -125,17 +139,21 @@ int main(int argc, char* argv[]){
 
     for (int i = 0; i < courts.size(); i++){
 	    cout << "COURT "<< courts[i].id << " | LAST MATCH: " << courts[i].currMatch << " | Finish Time: " << courts[i].availableTime << endl;
-    }
-    
-
-
-
-
+}
     calculatePerformance(FIFO_Results, courts);
 
+    //FIFO HEAP//
+    	courts = ogCourts;
+    vector<Match> FIFOHeap_Results;
+    FIFOHeap(staging, courts, FIFOHeap_Results);
 
-
-
+    cout << "\n //////////// FIFO HEAP RESULTS: ///////////// \n";
+    for(int i = 0; i < courts.size(); i++){
+	    cout << "COURT " << courts[i].id << " | LAST MATCH: " << courts[i].currMatch << " | Finish Time: " << courts[i].availableTime << endl;
+    }
+	
+	calculatePerformance(FIFOHeap_Results, courts);
+	
     ///ROUND ROBIN
     //restor original values
     courts = ogCourts;
@@ -149,9 +167,22 @@ int main(int argc, char* argv[]){
 	    cout << "COURT " << courts[i].id << " | LAST MATCH: " << courts[i].currMatch << " | Finish Time: " << courts[i].availableTime << endl;
     }
     calculatePerformance(RoundRobin_Results, courts);
+	
+    //RR Heap//
+    courts = ogCourts;
 
+    vector<Match> RRHeap_Results;
+    RRHeap(staging, courts, RRHeap_Results);
+    cout << "\n /////////// ROUND ROBIN HEAP RESULTS: ///////// \n";
+    
+    for(int i = 0; i < courts.size(); i++){
+	    cout << "COURT " << courts[i].id <<" | LAST MATCH: " << courts[i].currMatch << " | Finish Time: " << courts[i].availableTime << endl;
+    }
+	
+	calculatePerformance(RRHeap_Results, courts);
 
     //ELIGIBILITY BASED////
+    courts = ogCourts;
     vector<Match> Eligibility_Results;
     Eligibility(staging, courts, Eligibility_Results);
 
@@ -162,6 +193,20 @@ int main(int argc, char* argv[]){
     }
 
     calculatePerformance(Eligibility_Results, courts);
+
+    //Eligibility Heap
+    
+    courts = ogCourts;
+    vector<Match> EligibilityHeap_Results;
+    EligibilityHeap(staging, courts, EligibilityHeap_Results);
+
+    cout << "\n ////////// ELIGIBILITY-BASED HEAP RESULTS //////// \n";
+
+    for(int i = 0; i < courts.size(); i++){
+	    cout << "COURT " << courts[i].id << " | LAST MATCH: " << courts[i].currMatch << " | Finish Time: " << courts[i].availableTime << endl;
+    }
+
+	calculatePerformance(EligibilityHeap_Results, courts);
 
 
 
@@ -204,6 +249,34 @@ void FIFO( queue<Match> staging, vector<Court> &courts, vector<Match> &results){
 
 
 }
+
+void FIFOHeap(queue<Match> staging, vector<Court> &courts, vector<Match> &results){
+	vector<Court> heap = courts;
+	buildHeap(heap);
+
+	if(heap.empty()){
+		cout << "No available courts" << endl;
+		return;
+	}
+
+	while(!staging.empty()){
+		Match current = staging.front();
+
+		Court next = removeMin(heap);
+		next.currMatch = current.id;
+		current.waitTime = next.availableTime;
+
+		results.push_back(current);
+		next.availableTime += current.duration;
+
+		insertCourt(heap, next);
+		staging.pop();
+	}
+	courts = heap;
+}
+
+
+
  ////////////////////////// ROUND ROBIN ////////////////////////////////////
  
 void RoundRobin(queue<Match> matches, vector<Court> &courts, vector<Match> &results){
@@ -268,6 +341,232 @@ void RoundRobin(queue<Match> matches, vector<Court> &courts, vector<Match> &resu
 
 }
 
+
+void RRHeap(queue<Match> matches, vector<Court> &courts, vector<Match> &results){
+	queue<Match> womens;
+	queue<Match> mens;
+	queue<Match> youth;
+
+	vector<Court> heap = courts;
+	buildHeap(heap);
+
+	if(heap.empty()){
+		cout << "No available courts" << endl;
+		return;
+	}
+	
+	while(!matches.empty()){
+		Match current = matches.front();
+
+		if(current.division == "Womens"){
+			womens.push(current);
+		}else if(current.division == "Mens"){
+			mens.push(current);
+		}else if(current.division == "Youth"){
+			youth.push(current);
+		}
+
+		matches.pop();
+	}
+	int turn = 1;
+
+	while(!womens.empty() || !mens.empty() || !youth.empty()){
+		Match current;
+
+		if(turn == 1 && !womens.empty()){
+			current = womens.front();
+			womens.pop();
+		}else if(turn == 2 && !mens.empty()){
+			current = mens.front();
+			mens.pop();
+		}else if(turn == 3 && !youth.empty()){
+			current = youth.front();
+			youth.pop();
+		}else{
+			turn++;
+			if(turn > 3){
+				turn = 1;
+			}
+
+			continue;
+		}
+
+		Court next = removeMin(heap);
+		next.currMatch = current.id;
+		current.waitTime = next.availableTime;
+
+		results.push_back(current);
+		next.availableTime += current.duration;
+
+		insertCourt(heap, next);
+		turn++;
+
+		if(turn > 3){
+			turn = 1;
+		}
+		
+	}
+		courts = heap;
+}
+	
+
+void EligibilityHeap(queue<Match> staging, vector<Court> &courts, vector<Match> &results){
+	vector<Court> womensHeap;
+	vector<Court> mensHeap;
+	vector<Court> youthHeap;
+	
+	for(int i = 0; i < courts.size(); i++){
+		if(courts[i].division == "Womens"){
+			womensHeap.push_back(courts[i]);
+		}else if(courts[i].division == "Mens"){
+			mensHeap.push_back(courts[i]);
+		}else if(courts[i].division == "Youth"){
+			youthHeap.push_back(courts[i]);
+		}
+	}
+
+	buildHeap(womensHeap);
+	buildHeap(mensHeap);
+	buildHeap(youthHeap);
+
+	while(!staging.empty()){
+		Match current = staging.front();
+		Court next;
+
+		//Womens duh...
+		if(current.division == "Womens" && !womensHeap.empty()){
+			next = removeMin(womensHeap);
+			next.currMatch = current.id;
+
+			current.waitTime = next.availableTime;
+			next.availableTime += current.duration;
+			
+			insertCourt(womensHeap, next);
+		}else if(current.division == "Mens" && !mensHeap.empty()){
+			next = removeMin(mensHeap);
+			next.currMatch = current.id;
+
+			current.waitTime = next.availableTime;
+			next.availableTime += current.duration;
+
+			insertCourt(mensHeap, next);
+		}else if(current.division == "Youth" && !youthHeap.empty()){
+			next = removeMin(youthHeap);
+			next.currMatch = current.id;
+
+			current.waitTime = next.availableTime;
+			next.availableTime += current.duration;
+
+			insertCourt(youthHeap, next);
+		}else{
+			cout << "No eligible court for match" << current.id << endl;
+			staging.pop();
+			continue;
+		}
+
+		results.push_back(current);
+		staging.pop();
+
+	}
+
+	courts.clear();
+
+	for(int i = 0; i < womensHeap.size(); i++){
+		courts.push_back(womensHeap[i]);
+	}
+	
+	for(int i = 0; i < mensHeap.size(); i++){
+		courts.push_back(mensHeap[i]);
+	}
+
+	for(int i = 0; i < youthHeap.size(); i++){
+		courts.push_back(youthHeap[i]);
+	}
+}
+
+//// MIN HEAP Helper functions/////
+bool compareCourts(Court &a, Court &b){
+	if(a.availableTime <  b.availableTime){
+		return true;
+	}
+
+	if(a.availableTime == b.availableTime){
+		if(a.id < b.id){
+			return true;
+		}
+	}
+
+	return false;
+}
+
+void swapCourts(Court &a, Court &b){
+	Court temp = a;
+	a = b;
+	b = temp;
+}
+
+void siftUp(vector<Court> &heap, int i){
+	while(i > 0){
+		int parent = (i - 1) / 2;
+
+		if(compareCourts(heap[i], heap[parent])){
+			swapCourts(heap[i], heap[parent]);
+			i = parent;
+		}else{
+			break;
+		}
+	}
+}
+
+void siftDown(vector<Court> &heap, int i){
+	int size = heap.size();
+
+	while(true){
+		int smallest = i;
+
+		int left = 2 * i + 1;
+		int right = 2 * i + 2;
+
+		if(left < size && compareCourts(heap[left], heap[smallest])){
+			smallest = left;
+		}
+		if(right < size && compareCourts(heap[right], heap[smallest])){
+			smallest = right;
+		}
+		if(smallest == i){
+			break;
+		}
+
+		swapCourts(heap[i], heap[smallest]);
+		i = smallest;
+	}
+}
+
+
+void buildHeap(vector<Court> &heap){
+	int size = heap.size();
+	for(int i = size / 2 - 1; i >= 0; i--){
+		siftDown(heap, i);
+	}
+}
+
+void insertCourt(vector<Court> &heap, Court current){
+	heap.push_back(current);
+	siftUp(heap, heap.size() - 1);
+}
+
+Court removeMin(vector<Court> &heap){
+
+	Court current = heap[0];
+	heap[0] = heap[heap.size() - 1];
+	heap.pop_back();
+
+	if(!heap.empty()){
+		siftDown(heap, 0);
+	}
+
+	return current;
+}
 
 
 
