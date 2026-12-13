@@ -139,7 +139,16 @@ int main(int argc, char* argv[]){
     ///ROUND ROBIN
     //restor original values
     courts = ogCourts;
+
+    vector<Match> RoundRobin_Results;
+    RoundRobin(staging, courts, RoundRobin_Results);
+
     cout << "\n //////////// ROUND ROBIN RESULTS: //////////// \n";
+
+    for(int i = 0; i < courts.size(); i++){
+	    cout << "COURT " << courts[i].id << " | LAST MATCH: " << courts[i].currMatch << " | Finish Time: " << courts[i].availableTime << endl;
+    }
+    calculatePerformance(RoundRobin_Results, courts);
 
 
     //ELIGIBILITY BASED////
@@ -154,7 +163,11 @@ int main(int argc, char* argv[]){
 
     calculatePerformance(Eligibility_Results, courts);
 
+
+
 }
+
+
 
 void FIFO( queue<Match> staging, vector<Court> &courts, vector<Match> &results){
  //// EMPTY QUEUE ONTO AVALIABLE COURTS /////
@@ -192,43 +205,69 @@ void FIFO( queue<Match> staging, vector<Court> &courts, vector<Match> &results){
 
 }
  ////////////////////////// ROUND ROBIN ////////////////////////////////////
- /*
+ 
 void RoundRobin(queue<Match> matches, vector<Court> &courts, vector<Match> &results){
    
     queue<Match> womens; // (ladies first)
     queue<Match> mens;
     queue<Match> youth;
 
-    for (int i = 0; i < matches.size(); i++){
-        if (matches[i].division == "Womens"){
-            womens.push_back(matches[i])
-        }else if (matches[i].division == "Mens"){
-            mens.push_back(matches[i])
-        }else if (matches[i].division == "Youth"){
-            youth.push_back(matches[i])
-        }
+    while(!matches.empty()){
+	    Match current = matches.front();
+
+	    if(current.division == "Womens"){
+		    womens.push(current);
+	    }else if(current.division == "Mens"){
+		    mens.push(current);
+	    }else if(current.division == "Youth"){
+		    youth.push(current);
+	    }
+
+	    matches.pop();
     }
+
     // 1 = womens, 2 = mens, 3 = youth
     int turn = 1;
 
     while (!womens.empty() || !mens.empty() || !youth.empty()){
-        if (turn == 1 && !womens.empty()){
-            // dequeue
-            turn++;
-        }else if (turn == 2 && !mens.empty()){
-            turn ++;
-        }else if (turn == 3 && !youth.empty()){
+	    Match current;
 
+	    if (turn == 1 && !womens.empty()){
+		    current = womens.front();
+		    womens.pop();
+	    }else if (turn == 2 && !mens.empty()){
+		    current = mens.front();
+		    mens.pop();
+	    }else if (turn == 3 && !youth.empty()){
+		    current = youth.front();
+		    youth.pop();
+	    }else{
+		    turn++;
 
-            turn = 1;
-        }
+		    if(turn > 3){
+			    turn = 1;
+		    }
+		    continue;
+	    }
+
+	    //Court Assignments:
+	    int next = nextCourt(courts);
+
+	    courts[next].currMatch = current.id;
+	    current.waitTime = courts[next].availableTime;
+	    results.push_back(current);
+	    courts[next].availableTime += current.duration;
+
+	    turn++;
+	    if(turn > 3){
+		    turn = 1;
+	    }
 
     }
 
 
 }
 
-*/
 
 
 
@@ -392,7 +431,7 @@ void Eligibility(queue<Match> staging, vector<Court> &courts, vector<Match> &res
 		//Store the scheduled match
 		results.push_back(current);
 		//Update the court availability
-		courts[next].availableTime = current.duration;
+		courts[next].availableTime += current.duration;
 
 		staging.pop();
 	}
