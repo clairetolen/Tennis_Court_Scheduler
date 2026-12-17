@@ -134,9 +134,20 @@ int main(int argc, char* argv[]){
     //// FIFO ////
 	courts = ogCourts;
     vector<Match> FIFO_Results; ///results vector
+
+
+	auto start = chrono::high_resolution_clock::now();
+
     FIFO(staging, courts, FIFO_Results);
+
+	auto end = chrono::high_resolution_clock::now();
+
+	auto duration = chrono::duration_cast<chrono::microseconds>(end - start);
     
     cout << " \n\n //////////// FIFO RESULTS: //////////// \n";
+
+	cout << "Runtime: " << duration.count() << " microseconds" << endl;
+	cout << endl;
 
     for (int i = 0; i < courts.size(); i++){
 	    cout << "COURT "<< courts[i].id << " | LAST MATCH: " << courts[i].currMatch << " | Finish Time: " << courts[i].availableTime << endl;
@@ -146,9 +157,16 @@ int main(int argc, char* argv[]){
     //FIFO HEAP//
     	courts = ogCourts;
     vector<Match> FIFOHeap_Results;
+
+	auto FHstart = chrono::high_resolution_clock::now();
     FIFOHeap(staging, courts, FIFOHeap_Results);
+	auto FHend = chrono::high_resolution_clock::now();
+	auto FHduration = chrono::duration_cast<chrono::microseconds>(FHend - FHstart);
+
 
     cout << "\n //////////// FIFO HEAP RESULTS: ///////////// \n";
+	cout << "Runtime: " << FHduration.count() << " microseconds" << endl;
+	cout << endl;
     for(int i = 0; i < courts.size(); i++){
 	    cout << "COURT " << courts[i].id << " | LAST MATCH: " << courts[i].currMatch << " | Finish Time: " << courts[i].availableTime << endl;
     }
@@ -160,10 +178,16 @@ int main(int argc, char* argv[]){
     courts = ogCourts;
 
     vector<Match> RoundRobin_Results;
+
+
+	auto RRstart = chrono::high_resolution_clock::now();
     RoundRobin(staging, courts, RoundRobin_Results);
+	auto RRend = chrono::high_resolution_clock::now();
+	auto RRduration = chrono::duration_cast<chrono::microseconds>(RRend - RRstart);
 
     cout << "\n //////////// ROUND ROBIN RESULTS: //////////// \n";
-
+	cout << "Runtime: " << RRduration.count() << " microseconds" << endl;
+	cout << endl;
     for(int i = 0; i < courts.size(); i++){
 	    cout << "COURT " << courts[i].id << " | LAST MATCH: " << courts[i].currMatch << " | Finish Time: " << courts[i].availableTime << endl;
     }
@@ -173,9 +197,15 @@ int main(int argc, char* argv[]){
     courts = ogCourts;
 
     vector<Match> RRHeap_Results;
+	auto RRHstart = chrono::high_resolution_clock::now();
     RRHeap(staging, courts, RRHeap_Results);
+	auto RRHend = chrono::high_resolution_clock::now();
+	auto RRHduration = chrono::duration_cast<chrono::microseconds>(RRHend - RRHstart);
+
     cout << "\n /////////// ROUND ROBIN HEAP RESULTS: ///////// \n";
-    
+    cout << "Runtime: " << RRHduration.count() << " microseconds" << endl;
+	cout << endl;
+
     for(int i = 0; i < courts.size(); i++){
 	    cout << "COURT " << courts[i].id <<" | LAST MATCH: " << courts[i].currMatch << " | Finish Time: " << courts[i].availableTime << endl;
     }
@@ -185,10 +215,16 @@ int main(int argc, char* argv[]){
     //ELIGIBILITY BASED////
     courts = ogCourts;
     vector<Match> Eligibility_Results;
+	
+	auto Estart = chrono::high_resolution_clock::now();
     Eligibility(staging, courts, Eligibility_Results);
+	auto Eend = chrono::high_resolution_clock::now();
+	auto Eduration = chrono::duration_cast<chrono::microseconds>(Eend - Estart);
 
     cout << "\n //////////// ELIGIBILITY-BASED RESULTS ////////// \n";
 
+    cout << "Runtime: " << Eduration.count() << " microseconds" << endl;
+	cout << endl;
     for(int i = 0; i < courts.size(); i++){
 	    cout << "COURT " << courts[i].id << " | LAST MATCH: " << courts[i].currMatch << " | Finish Time: " << courts[i].availableTime << endl;
     }
@@ -199,10 +235,15 @@ int main(int argc, char* argv[]){
     
     courts = ogCourts;
     vector<Match> EligibilityHeap_Results;
+	auto EHstart = chrono::high_resolution_clock::now();
     EligibilityHeap(staging, courts, EligibilityHeap_Results);
+	auto EHend = chrono::high_resolution_clock::now();
+	auto EHduration = chrono::duration_cast<chrono::microseconds>(EHend - EHstart);
 
     cout << "\n ////////// ELIGIBILITY-BASED HEAP RESULTS //////// \n";
 
+    cout << "Runtime: " << EHduration.count() << " microseconds" << endl;
+	cout << endl;
     for(int i = 0; i < courts.size(); i++){
 	    cout << "COURT " << courts[i].id << " | LAST MATCH: " << courts[i].currMatch << " | Finish Time: " << courts[i].availableTime << endl;
     }
